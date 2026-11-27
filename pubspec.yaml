@@ -1,0 +1,35 @@
+name: lightpress
+description: 把照片压缩到系统认可的指定大小，全程本地处理。
+publish_to: none
+version: 1.6.8+17
+
+environment:
+  sdk: ">=3.0.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_image_compress: ^2.3.0
+  image_picker: ^1.1.2
+  gal: ^2.3.0
+  path_provider: ^2.1.4
+  # 视频压缩（调用系统原生编解码，不联网）
+  video_compress: ^3.1.2
+  # GIF 多帧压缩（纯 Dart，保动画）
+  image: ^4.2.0
+  # 读取应用版本号（本地，无网络）
+  package_info_plus: ^8.0.0
+  # 外观偏好持久化（本地，无网络）
+  shared_preferences: ^2.3.0
+  # 系统分享（一键分享压缩结果，无网络）
+  share_plus: ^10.0.0
+  # 接收从相册分享来的图片（纯本地）
+  receive_sharing_intent: ^1.8.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true

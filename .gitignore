@@ -1,0 +1,28 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+.pub/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.log
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# 本机配置（含 SDK 路径，切勿提交）
+android/local.properties
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+
+# 签名密钥（切勿提交）
+*.jks
+*.keystore
+android/key.properties
+
+# OS
+.DS_Store
+Thumbs.db

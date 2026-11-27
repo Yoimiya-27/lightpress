@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0ABAB5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="轻压">
+<meta name="description" content="在手机浏览器里把照片压到指定大小，全程本地处理，文件不上传。">
+<title>轻压 · 图片压缩</title>
+<style>
+:root{--t:#0ABAB5;--td:#079A96;--ts:#E6F7F6;--ink:#1C1C1E;--i2:#6E6E73;--i3:#AEAEB2;--line:#ECECEC;--bg:#F2F2F4;--warn:#B45309;--ws:#FEF3C7}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5;padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px}
+header{padding:calc(24px + env(safe-area-inset-top)) 0 18px;text-align:center}
+.logo{display:inline-flex;align-items:center;gap:9px;font-size:22px;font-weight:700;letter-spacing:.5px}
+.logo .m{width:30px;height:30px;border-radius:9px;background:var(--t);color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:700}
+.slogan{color:var(--i2);font-size:13px;margin-top:6px}
+.card{background:#fff;border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+h2{font-size:15px;margin:0 0 4px;font-weight:700}
+.sub{font-size:12px;color:var(--i3);margin:0 0 14px}
+.seg{display:flex;background:var(--bg);border-radius:10px;padding:4px;gap:4px}
+.seg button{flex:1;border:0;background:transparent;padding:9px 6px;border-radius:8px;font-size:14px;color:var(--i2);font-family:inherit}
+.seg button.on{background:#fff;color:var(--td);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+label.f{display:block;font-size:12px;color:var(--i2);margin:16px 0 7px;font-weight:600}
+.row{display:flex;gap:8px;align-items:center}
+input[type=text]{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:17px;font-family:inherit;outline:none;background:#fff;color:var(--ink)}
+input[type=text]:focus{border-color:var(--t)}
+.unit{display:flex;background:var(--bg);border-radius:9px;padding:3px}
+.unit button{border:0;background:transparent;padding:7px 11px;border-radius:7px;font-size:13px;color:var(--i2);font-family:inherit}
+.unit button.on{background:#fff;color:var(--td);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--i2);border-radius:16px;padding:6px 13px;font-size:12px;font-family:inherit}
+.chip.on{border-color:var(--t);background:var(--ts);color:var(--td);font-weight:600}
+input[type=range]{width:100%;accent-color:var(--t);margin:6px 0}
+.qval{text-align:right;font-size:13px;color:var(--td);font-weight:600}
+input[type=file]{display:none}
+.pick{display:block;width:100%;border:2px dashed #CFE9E7;border-radius:14px;background:#F7FDFC;padding:26px 12px;text-align:center;color:var(--td);font-weight:600;font-size:15px;cursor:pointer}
+.pick .ic{font-size:26px;display:block;margin-bottom:5px}
+.pick small{display:block;font-weight:400;color:var(--i3);font-size:11px;margin-top:5px}
+.bar{display:flex;justify-content:space-between;align-items:center;margin:4px 0 10px}
+.bar .act{font-size:12px;color:var(--td);border:0;background:transparent;font-family:inherit;padding:4px}
+.act:disabled{color:var(--i3)}
+.item{display:flex;gap:11px;padding:12px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.thumb{width:64px;height:64px;border-radius:9px;object-fit:cover;background:var(--bg);flex:none}
+.meta{flex:1;min-width:0}
+.nm{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sz{font-size:12px;color:var(--i2);margin-top:4px}
+.sz b{color:var(--td);font-size:14px}
+.sz s{color:var(--i3)}
+.pct{display:inline-block;background:var(--ts);color:var(--td);border-radius:5px;padding:1px 6px;font-size:11px;margin-left:5px;font-weight:600}
+.state{font-size:11px;color:var(--i3);margin-top:4px}
+.state.err{color:#B91C1C}
+.dl{border:0;background:var(--ts);color:var(--td);border-radius:8px;padding:7px 10px;font-size:12px;font-family:inherit;font-weight:600;align-self:center;flex:none}
+.dl:disabled{background:var(--bg);color:var(--i3)}
+.x{border:0;background:transparent;color:var(--i3);font-size:19px;line-height:1;padding:2px 4px;align-self:flex-start}
+.big{width:100%;border:0;border-radius:13px;background:var(--t);color:#fff;padding:15px;font-size:16px;font-weight:700;font-family:inherit;box-shadow:0 4px 14px rgba(10,186,181,.25)}
+.big:disabled{background:#B8DFDD;box-shadow:none}
+.ghost{width:100%;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--i2);padding:12px;font-size:14px;font-family:inherit;margin-top:9px}
+details{margin-top:8px}
+summary{font-size:12px;color:var(--i2);cursor:pointer;padding:6px 0}
+details p{font-size:12px;color:var(--i3);margin:6px 0 0;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);background:rgba(28,28,30,.92);color:#fff;padding:11px 18px;border-radius:22px;font-size:13px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none;max-width:86%;text-align:center}
+.toast.show{opacity:1}
+.warn{background:var(--ws);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:12px;margin-bottom:12px;display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo"><span class="m">压</span>轻压</div>
+  <div class="slogan">照片压到指定大小 · 全程本地处理，文件不上传</div>
+</header>
+
+<div class="warn" id="warn"></div>
+
+<div class="card">
+  <h2>压缩设置</h2>
+  <p class="sub">先设好参数，再选照片</p>
+  <div class="seg">
+    <button id="mSize" class="on" data-mode="size">按大小</button>
+    <button id="mQuality" data-mode="quality">按画质</button>
+  </div>
+
+  <div id="sizeBox">
+    <label class="f">目标大小</label>
+    <div class="row">
+      <input type="text" id="target" value="200" inputmode="decimal" aria-label="目标大小">
+      <div class="unit"><button id="uKB" class="on" data-unit="kb">KB</button><button id="uMB" data-unit="mb">MB</button></div>
+    </div>
+    <div class="chips" id="presets">
+      <button class="chip" data-v="10">10KB</button>
+      <button class="chip" data-v="30">30KB</button>
+      <button class="chip on" data-v="200">200KB</button>
+      <button class="chip" data-v="500">500KB</button>
+    </div>
+  </div>
+
+  <div id="qualityBox" style="display:none">
+    <label class="f">压缩质量</label>
+    <input type="range" id="quality" min="10" max="95" value="75">
+    <div class="qval" id="qualityVal">75</div>
+  </div>
+
+  <label class="f">输出格式</label>
+  <div class="chips" id="formats">
+    <button class="chip on" data-f="keep">原样</button>
+    <button class="chip" data-f="jpeg">JPG</button>
+    <button class="chip" data-f="png">PNG</button>
+    <button class="chip" data-f="webp">WEBP</button>
+  </div>
+</div>
+
+<div class="card">
+  <label class="pick" for="file">
+    <span class="ic">＋</span>
+    选择照片（可多选）
+    <small id="pickHint">支持 JPG / PNG / HEIC，GIF 动图暂不支持</small>
+  </label>
+  <input type="file" id="file" accept="image/*" multiple>
+</div>
+
+<div class="card" id="listCard" style="display:none">
+  <div class="bar">
+    <strong style="font-size:14px">处理列表 <span id="cnt" style="color:var(--i3);font-weight:400"></span></strong>
+    <div><button class="act" id="clear">清空</button></div>
+  </div>
+  <div id="list"></div>
+</div>
+
+<button class="big" id="compress" style="display:none">开始压缩</button>
+<button class="big" id="download" style="display:none">打包下载全部</button>
+<button class="ghost" id="addMore" style="display:none">继续添加照片</button>
+
+<div class="card" style="margin-top:14px">
+  <details>
+    <summary>关于隐私与使用</summary>
+    <p>本页不上传任何文件。照片压缩在浏览器内用 Canvas 完成，关闭页面后数据即消失，服务器不保存任何内容。</p>
+    <p>iPhone 用户可在 Safari 点「分享 → 添加到主屏幕」，像 App 一样打开。iOS 15 及以下不支持所需的压缩接口，会给出提示。</p>
+    <p>「原样」会保留图片原本的格式；选 JPG/PNG/WEBP 则实际转码为对应格式。原图已小于目标时直接交付原文件，不做无意义的重复压缩。</p>
+  </details>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var state={mode:'size',unit:'kb',target:'200',quality:75,format:'keep',items:[]};
+var toastTimer=null;
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show')},2200)}
+function fmt(n){return n>=1048576?(n/1048576).toFixed(2)+' MB':n>=1024?(n/1024).toFixed(1)+' KB':n+' B'}
+function extOf(name,mime){var e=(name.split('.').pop()||'').toLowerCase();if(['jpg','jpeg','png','webp','heic','heif','gif','bmp'].indexOf(e)>=0)return e;if(mime==='image/png')return 'png';if(mime==='image/webp')return 'webp';if(mime==='image/jpeg')return 'jpg';return 'jpg'}
+
+function setSeg(sel,attr,val){var bs=$(sel).querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.toggle('on',bs[i].getAttribute(attr)===val)}
+$('mSize').onclick=function(){state.mode='size';setSeg('.seg','data-mode','size');$('sizeBox').style.display='';$('qualityBox').style.display='none';refresh()};
+$('mQuality').onclick=function(){state.mode='quality';setSeg('.seg','data-mode','quality');$('sizeBox').style.display='none';$('qualityBox').style.display='';refresh()};
+$('uKB').onclick=function(){setUnit('kb')};$('uMB').onclick=function(){setUnit('mb')};
+function setUnit(u){state.unit=u;setSeg('.unit','data-unit',u);refresh()}
+$('target').oninput=function(){state.target=this.value;var v=parseFloat(state.target);document.querySelectorAll('#presets .chip').forEach(function(c){c.classList.toggle('on',Math.abs(parseFloat(c.getAttribute('data-v'))-v*(state.unit==='mb'?1024:1))<0.01)})};
+$('presets').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;state.unit='kb';state.target=c.getAttribute('data-v');$('target').value=state.target;setSeg('.unit','data-unit','kb');setSeg('#presets','data-v',state.target);refresh()};
+$('quality').oninput=function(){state.quality=+this.value;$('qualityVal').textContent=this.value};
+var webpOK=(function(){try{var c=document.createElement('canvas');c.width=c.height=1;return c.toDataURL('image/webp').indexOf('data:image/webp')===0}catch(e){return false}})();
+if(!webpOK){document.querySelector('#formats [data-f=webp]').style.opacity=.4;document.querySelector('#formats [data-f=webp]').title='当前浏览器不支持 WEBP 编码'}
+$('formats').onclick=function(e){var c=e.target.closest('.chip');if(!c)return;var f=c.getAttribute('data-f');if(f==='webp'&&!webpOK){toast('当前浏览器不支持 WEBP 编码');return}state.format=f;setSeg('#formats','data-f',f);refresh()};
+$('quality').oninput();
+
+function targetBytes(){var v=parseFloat(state.target);if(!(v>0))return 200*1024;return Math.round(v*(state.unit==='mb'?1048576:1024))}
+
+$('file').onchange=function(e){
+  var fs=Array.prototype.slice.call(e.target.files||[]);
+  var skipped=0;
+  fs.forEach(function(f){
+    if(f.type==='image/gif'||/\.gif$/i.test(f.name)){skipped++;return}
+    if(f.type.indexOf('image/')!==0&&!/\.(jpe?g|png|heic|heif|webp|bmp)$/i.test(f.name)){skipped++;return}
+    var src=URL.createObjectURL(f),img=new Image();img.src=src;
+    state.items.push({file:f,src:src,img:img,load:new Promise(function(res,rej){img.onload=res;img.onerror=rej}),out:null,busy:false,err:''});
+  });
+  e.target.value='';
+  if(skipped)toast('已跳过 '+skipped+' 个不支持的文件');
+  refresh();
+};
+
+function removeItem(i){var it=state.items[i];if(!it)return;URL.revokeObjectURL(it.src);if(it.out&&it.out.url)URL.revokeObjectURL(it.out.url);state.items.splice(i,1);refresh()}
+$('clear').onclick=function(){state.items.forEach(function(it){URL.revokeObjectURL(it.src);if(it.out&&it.out.url)URL.revokeObjectURL(it.out.url)});state.items=[];refresh()};
+
+function refresh(){
+  $('listCard').style.display=state.items.length?'':'none';
+  $('cnt').textContent=state.items.length?'('+state.items.length+')':'';
+  var ready=state.items.filter(function(i){return i.out}).length;
+  $('compress').style.display=state.items.length?'':'none';
+  $('compress').disabled=state.items.some(function(i){return i.busy})||state.items.length===0||ready===state.items.length;
+  $('compress').textContent=state.items.some(function(i){return i.busy})?'压缩中…':'开始压缩';
+  $('download').style.display=ready?'':'none';
+  $('download').disabled=state.items.some(function(i){return i.busy});
+  $('addMore').style.display=state.items.length?'':'none';
+  var h='';
+  state.items.forEach(function(it,i){
+    var size=it.out?'<s>'+fmt(it.file.size)+'</s> <b>'+fmt(it.out.blob.size)+'</b><span class="pct">缩小 '+it.out.pct+'%</span>':'<span style="color:var(--i2)">'+fmt(it.file.size)+'</span>';
+    var st=it.out?('已就绪 · '+it.out.ext.toUpperCase()+(it.out.original?'（原文件）':'')):(it.err?it.err:(it.busy?'处理中…':'待压缩'));
+    h+='<div class="item"><img class="thumb" src="'+it.src+'" alt=""><div class="meta"><div class="nm">'+esc(it.file.name)+'</div><div class="sz">'+size+'</div><div class="state'+(it.err?' err':'')+'">'+esc(st)+'</div></div>'+
+       (it.out?'<button class="dl" data-dl="'+i+'">下载</button>':'')+'<button class="x" data-rm="'+i+'" aria-label="删除">×</button></div>';
+  });
+  $('list').innerHTML=h;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+$('list').onclick=function(e){
+  var r=e.target.closest('[data-rm]');if(r){removeItem(+r.getAttribute('data-rm'));return}
+  var d=e.target.closest('[data-dl]');if(d){var it=state.items[+d.getAttribute('data-dl')];if(it&&it.out)saveBlob(it.out.blob,it.base+'.'+it.out.ext)}
+};
+
+function canvasBlob(img,w,h,mime,q){
+  return new Promise(function(res){
+    var c=document.createElement('canvas');c.width=w;c.height=h;
+    var x=c.getContext('2d');
+    if(mime==='image/jpeg'){x.fillStyle='#fff';x.fillRect(0,0,w,h)}
+    x.drawImage(img,0,0,w,h);
+    c.toBlob(function(b){res(b)},mime,q);
+  });
+}
+function mimeOf(ext){return ext==='png'?'image/png':ext==='webp'?'image/webp':'image/jpeg'}
+
+async function doCompress(it){
+  await it.load;
+  var origExt=extOf(it.file.name,it.file.type);
+  var sel=state.format;
+  var wantExt=sel==='keep'?origExt:sel;
+  if(wantExt==='heic'||wantExt==='heif'||wantExt==='bmp')wantExt='jpeg';
+  var mime=mimeOf(wantExt);
+  var base=it.file.name.replace(/\.[^.]+$/,'')||'轻压';
+  it.base=base;
+  var tBytes=targetBytes();
+
+  if(state.mode==='quality'){
+    var q=state.quality/100;
+    var b=await canvasBlob(it.img,it.img.naturalWidth,it.img.naturalHeight,mime,q);
+    return {blob:b,ext:wantExt,pct:Math.max(0,Math.round((1-b.size/it.file.size)*100)),original:false};
+  }
+
+  if(it.file.size<=tBytes){
+    var same=(sel==='keep')||(mime===mimeOf(origExt));
+    if(same)return {blob:it.file,ext:origExt,pct:0,original:true};
+    var b0=await canvasBlob(it.img,it.img.naturalWidth,it.img.naturalHeight,mime,1);
+    return {blob:b0,ext:wantExt,pct:Math.max(0,Math.round((1-b0.size/it.file.size)*100)),original:false};
+  }
+
+  var scales=[1,.85,.7,.6,.5,.42,.35,.28,.22,.16,.1];
+  var best=null;
+  for(var s=0;s<scales.length;s++){
+    var sc=scales[s];
+    var w=Math.max(1,Math.round(it.img.naturalWidth*sc)),h=Math.max(1,Math.round(it.img.naturalHeight*sc));
+    if(wantExt==='png'){
+      var pb=await canvasBlob(it.img,w,h,mime,1);
+      if(!best||pb.size<best.blob.size)best={blob:pb,ext:wantExt,pct:Math.max(0,Math.round((1-pb.size/it.file.size)*100)),original:false};
+      if(pb.size<=tBytes)break;
+    }else{
+      var lo=5,hi=95,cand=null;
+      while(lo<=hi){
+        var q2=Math.round((lo+hi)/2);
+        var bb=await canvasBlob(it.img,w,h,mime,q2/100);
+        if(bb.size<=tBytes){cand={blob:bb,ext:wantExt,pct:Math.max(0,Math.round((1-bb.size/it.file.size)*100)),original:false};lo=q2+1}
+        else hi=q2-1;
+      }
+      if(cand)return cand;
+      var last=await canvasBlob(it.img,w,h,mime,.05);
+      if(!best||last.size<best.blob.size)best={blob:last,ext:wantExt,pct:Math.max(0,Math.round((1-last.size/it.file.size)*100)),original:false};
+    }
+  }
+  return best;
+}
+
+$('compress').onclick=async function(){
+  var todo=state.items.filter(function(i){return !i.out});
+  if(!todo.length)return;
+  if(!window.createImageBitmap&&!('toBlob' in document.createElement('canvas'))){showWarn('当前浏览器版本过旧，无法压缩。请升级系统或用较新的 Safari / Chrome 打开。');return}
+  for(var k=0;k<todo.length;k++){
+    var it=todo[k];it.busy=true;it.err='';refresh();
+    try{var out=await doCompress(it);if(out&&out.blob){out.url=URL.createObjectURL(out.blob);it.out=out}else it.err='压缩失败'}
+    catch(e){it.err='无法读取这张图片'}
+    it.busy=false;refresh();
+  }
+  var ok=state.items.filter(function(i){return i.out}).length;
+  toast(ok?'已完成 '+ok+' 张，可打包下载':'没有可下载的结果');
+};
+
+function saveBlob(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},30000)}
+
+var CRC=(function(){var t=new Uint32Array(256);for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+async function makeZip(entries){
+  var parts=[],central=[],offset=0,enc=new TextEncoder();
+  for(var i=0;i<entries.length;i++){
+    var e=entries[i],name=enc.encode(e.name),data=new Uint8Array(await e.blob.arrayBuffer()),crc=crc32(data);
+    var lh=new Uint8Array(30+name.length),dv=new DataView(lh.buffer);
+    dv.setUint32(0,0x04034b50,true);dv.setUint16(4,20,true);dv.setUint16(6,0,true);dv.setUint16(8,0,true);
+    dv.setUint16(10,0,true);dv.setUint16(12,0,true);dv.setUint32(14,crc,true);dv.setUint32(18,data.length,true);
+    dv.setUint32(22,data.length,true);dv.setUint16(26,name.length,true);dv.setUint16(28,0,true);lh.set(name,30);
+    parts.push(lh,data);
+    var ch=new Uint8Array(46+name.length),cv=new DataView(ch.buffer);
+    cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);
+    cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0,true);cv.setUint32(16,crc,true);
+    cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);
+    cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);
+    cv.setUint32(38,0,true);cv.setUint32(42,offset,true);ch.set(name,46);central.push(ch);
+    offset+=lh.length+data.length;
+  }
+  var cdSize=central.reduce(function(s,c){return s+c.length},0);
+  var end=new Uint8Array(22),ev=new DataView(end.buffer);
+  ev.setUint32(0,0x06054b50,true);ev.setUint16(8,entries.length,true);ev.setUint16(10,entries.length,true);
+  ev.setUint32(12,cdSize,true);ev.setUint32(16,offset,true);
+  return new Blob(parts.concat(central,[end]),{type:'application/zip'});
+}
+$('download').onclick=async function(){
+  var done=state.items.filter(function(i){return i.out});
+  if(!done.length)return;
+  this.disabled=true;this.textContent='打包中…';
+  try{
+    var used={},entries=done.map(function(it){
+      var nm=it.base+'.'+it.out.ext,n=used[nm]||0;used[nm]=n+1;
+      return {name:n?nm.replace(/(\.[^.]+)$/,'_'+(n+1)+'$1'):nm,blob:it.out.blob};
+    });
+    var zip=await makeZip(entries);
+    saveBlob(zip,'轻压_'+new Date().toISOString().slice(0,10)+'.zip');
+    toast('已打包 '+entries.length+' 张，请在「文件」App 中查看');
+  }catch(e){toast('打包失败，请用每张卡片的下载按钮')}
+  this.disabled=false;this.textContent='打包下载全部';
+};
+
+$('addMore').onclick=function(){$('file').click()};
+function showWarn(msg){var w=$('warn');w.textContent=msg;w.style.display='block'}
+if(!('toBlob' in document.createElement('canvas')))showWarn('当前浏览器版本过旧，无法压缩。请用较新的 Safari 或 Chrome 打开。');
+refresh();
+})();
+</script>
+</body>
+</html>
